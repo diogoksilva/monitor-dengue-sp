@@ -1,0 +1,47 @@
+name: Atualização semanal
+
+on:
+  schedule:
+    # Quintas-feiras, 6h de Brasília (9h UTC). O InfoDengue costuma atualizar às quartas.
+    - cron: "0 9 * * 4"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizacao
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Testes
+        run: python -m unittest discover -s tests -t .
+
+      - name: Baixar dados, prever e gerar os arquivos do painel
+        run: python -m src.previsao
+
+      - name: Salvar no repositório
+        run: |
+          git config user.name "Diogo Kruszynski"
+          git config user.email "234635003+diogoksilva@users.noreply.github.com"
+          git add data/processed data/snapshots data/previsoes_arquivo
+          if git diff --cached --quiet; then
+            echo "Nada novo para salvar."
+          else
+            git commit -m "Atualização semanal dos dados e previsões"
+            git push
+          fi
