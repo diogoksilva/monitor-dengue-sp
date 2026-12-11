@@ -61,8 +61,15 @@ def eixo_datas(fig: go.Figure, inicio: pd.Timestamp, fim: pd.Timestamp) -> None:
 
 
 # --- Dados ---------------------------------------------------------------------------
-@st.cache_data
-def carregar() -> dict:
+def versao_dos_dados() -> str:
+    """Muda sempre que algum arquivo de dados muda (por exemplo, na atualização semanal)."""
+    arquivos = sorted(config.PROCESSADOS.glob("*.*"))
+    return "|".join(f"{a.name}:{a.stat().st_mtime_ns}:{a.stat().st_size}" for a in arquivos)
+
+
+@st.cache_data(max_entries=1)
+def carregar(versao: str) -> dict:
+    """Lê os dados do painel. A versão entra na chave do cache: dados novos invalidam o cache."""
     p = config.PROCESSADOS
     dados = {
         nome: pd.read_parquet(p / f"{nome}.parquet")
@@ -709,7 +716,7 @@ Atualização semanal automática pelo GitHub Actions.
 # --- Página --------------------------------------------------------------------------
 def main() -> None:
     try:
-        dados = carregar()
+        dados = carregar(versao_dos_dados())
     except FileNotFoundError:
         st.warning("Dados não encontrados. Rode `python -m src.previsao` antes de abrir o painel.")
         st.stop()
