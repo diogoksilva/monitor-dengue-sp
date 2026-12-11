@@ -32,8 +32,9 @@ def baixar_municipios() -> pd.DataFrame:
             "municipio-id": "geocodigo",
             "municipio-nome": "municipio",
             "regiao-intermediaria-nome": "regiao",
+            "regiao-imediata-nome": "regiao_imediata",
         }
-    )[["geocodigo", "municipio", "regiao"]]
+    )[["geocodigo", "municipio", "regiao", "regiao_imediata"]]
     if len(municipios) != 645:
         raise ValueError(f"esperados 645 municípios, vieram {len(municipios)}")
     return municipios

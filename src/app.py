@@ -390,14 +390,18 @@ def grafico_capital(cap: pd.DataFrame) -> go.Figure:
     return layout_base(fig, 280)
 
 
-def tabela_regioes(dados: dict, ultima: pd.Timestamp) -> pd.DataFrame:
-    """Últimas 4 semanas x mesmas 4 semanas do ano anterior, por região."""
-    serie = dados["serie"].merge(dados["municipios"][["geocodigo", "regiao"]], on="geocodigo")
+def tabela_regioes(dados: dict, ultima: pd.Timestamp, nivel: str = "regiao") -> pd.DataFrame:
+    """Últimas 4 semanas x mesmas 4 semanas do ano anterior, por região.
+
+    nivel: "regiao" (11 regiões intermediárias do IBGE) ou "regiao_imediata" (53).
+    """
+    municipios = dados["municipios"][["geocodigo", nivel]].rename(columns={nivel: "regiao"})
+    serie = dados["serie"].merge(municipios, on="geocodigo")
     atual = serie[serie["inicio_semana"] > ultima - pd.Timedelta(weeks=4)]
     inicio_ant = ultima - pd.Timedelta(weeks=55)
     anterior = serie[serie["inicio_semana"].between(inicio_ant, inicio_ant + pd.Timedelta(weeks=3))]
     pop = serie[serie["inicio_semana"] == ultima].groupby("regiao")["populacao"].sum()
-    prev = dados["previsoes"].merge(dados["municipios"][["geocodigo", "regiao"]], on="geocodigo")
+    prev = dados["previsoes"].merge(municipios, on="geocodigo")
     r = pd.DataFrame(
         {
             "atual": atual.groupby("regiao")["casos_corrigido"].sum(),
@@ -578,7 +582,16 @@ def aba_analise(dados: dict, ultima: pd.Timestamp) -> None:
         st.plotly_chart(grafico_capital(cap), width="stretch", config=CONFIG_PLOTLY)
     with c4:
         st.markdown("**Regiões: últimas 4 semanas**")
-        exibir = regioes.rename(
+        nivel = st.segmented_control(
+            "Divisão regional",
+            ["11 regiões intermediárias", "53 regiões imediatas"],
+            default="11 regiões intermediárias",
+            label_visibility="collapsed",
+        ) or "11 regiões intermediárias"
+        tabela = (
+            regioes if nivel.startswith("11") else tabela_regioes(dados, ultima, "regiao_imediata")
+        )
+        exibir = tabela.rename(
             columns={
                 "regiao": "Região",
                 "atual": "Notificações (4 sem.)",
@@ -593,10 +606,11 @@ def aba_analise(dados: dict, ultima: pd.Timestamp) -> None:
             .format(sinal, subset=["vs. ano anterior", "Previsão p/ 4 sem."]),
             hide_index=True,
             width="stretch",
-            height=35 * (len(exibir) + 1) + 3,
+            height=min(35 * (len(exibir) + 1) + 3, 455),
         )
         st.caption(
-            "Regiões intermediárias do IBGE. \"vs. ano anterior\" compara com as mesmas 4 semanas de "
+            "Divisão regional do IBGE: as 53 regiões imediatas detalham as 11 intermediárias. "
+            "\"vs. ano anterior\" compara com as mesmas 4 semanas de "
             "um ano antes; \"Previsão\" compara as próximas 4 semanas previstas com as últimas 4."
         )
 

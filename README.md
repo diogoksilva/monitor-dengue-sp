@@ -34,6 +34,9 @@ Taxas por 100 mil habitantes usam a população atual, para comparar os anos na 
    regiões que já têm as taxas mais altas. A aba de análise do painel recalcula estes números
    a cada atualização.
 
+A tabela de regiões do painel pode ser vista nas 11 regiões intermediárias do IBGE ou nas
+53 regiões imediatas, mais detalhadas, para acompanhar cada parte do estado.
+
 ## O problema: as últimas semanas sempre parecem cair
 
 Uma notificação de dengue não entra no sistema no dia em que a pessoa adoece. Ele passa pelo
@@ -123,6 +126,9 @@ e ainda parece confiante.
 - **Municípios pequenos:** com poucos casos, a variação semana a semana é grande e as
   taxas por 100 mil habitantes oscilam muito. O ranking do painel considera só
   municípios com 20 mil habitantes ou mais.
+- **Regionalização:** o painel usa as regiões do IBGE. A vigilância estadual trabalha com os
+  17 Departamentos Regionais de Saúde (DRS), mas não há uma tabela oficial em formato de
+  dados ligando cada município à sua DRS; incluí-las é um próximo passo.
 - **Notificação não é caso confirmado:** os dados contam notificações (casos suspeitos).
   Parte delas é descartada depois da investigação, e muitas infecções nem chegam a ser
   notificadas. O número oficial de casos prováveis é menor que o de notificações.
