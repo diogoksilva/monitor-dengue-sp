@@ -5,7 +5,7 @@ e prevê as próximas 4 semanas, com faixa de incerteza. Atualiza sozinho toda s
 pelo GitHub Actions. Além do monitor, o painel traz uma aba de análise e explica cada
 escolha de método.
 
-**Acesse o painel:** _link do Streamlit, a publicar_
+**Acesse o painel:** https://dengue-sao-paulo.streamlit.app/
 
 - **Dados:** [InfoDengue](https://info.dengue.mat.br) (Fiocruz/FGV), notificações semanais
   por município desde 2010, com dados de clima.

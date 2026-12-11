@@ -1,0 +1,22 @@
+name: Manter dashboard acordado
+
+on:
+  schedule:
+    - cron: "47 */6 * * *"   # a cada 6 horas
+  workflow_dispatch:
+
+jobs:
+  acordar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Instalar Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Visitar o dashboard
+        run: python .github/scripts/manter_acordado.py
