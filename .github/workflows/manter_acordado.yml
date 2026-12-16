@@ -1,14 +1,21 @@
-name: Manter dashboard acordado
+name: Manter dashboards acordados
 
+# O Streamlit Cloud hiberna o app após ~12 h sem visitas, e o GitHub atrasa ou
+# pula execuções agendadas. Por isso: tentativa a cada hora, e os dois
+# repositórios (dengue e MPE) visitam os dois apps, em minutos diferentes.
 on:
   schedule:
-    - cron: "47 */6 * * *"   # a cada 6 horas
+    - cron: "47 * * * *"   # a cada hora
   workflow_dispatch:
+
+concurrency:
+  group: manter-acordado
+  cancel-in-progress: false
 
 jobs:
   acordar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -18,5 +25,5 @@ jobs:
         run: |
           pip install playwright
           python -m playwright install --with-deps chromium
-      - name: Visitar o dashboard
+      - name: Visitar os dashboards
         run: python .github/scripts/manter_acordado.py
